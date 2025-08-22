@@ -1,0 +1,36 @@
+    #lineChartContainer {
+        width: 90vw;
+        max-width: 750px;
+        height: 300px;
+    }
+
+    .graph {
+        padding-left: 10px;
+        border-radius: 5px;
+    }
+
+    #tableWrapper {
+        max-height: 700px;
+        margin: auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+        width: 90%;
+        margin-top: 40px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, .045);
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 255, 0);
+    }
+
+    table {
+        width: 700px;
+        border-collapse: collapse;
+        margin-top: 1px;
+        overflow-x: hidden;
+
+    }
+
+    th,
+    td {
+        padding: 8px;
+        text-align: left;
+    }

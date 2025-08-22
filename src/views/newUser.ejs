@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add User</title>
+    <link rel="stylesheet" href="/css/default.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/js/dashboard.js">
+    <link rel="stylesheet" href="/css/nav.css">
+    <link rel="stylesheet" href="/css/newUser.css">
+    <script src="https://kit.fontawesome.com/187dba9344.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <%- include('partialejs/nav') %>
+        <main class="primary">
+            <div class="form-container">
+                <h2>添加新用户</h2>
+                <form id="userForm" onsubmit="handleAddUser(event)" class="secondary">
+                    <input type="text" id="name" name="name" placeholder="输入姓名" required minlength="2"
+                        maxlength="50" pattern="^[a-zA-Z\s]+$" title="姓名只能包含字母和空格"
+                        autofocus class="primary">
+                    <input type="email" id="email" name="email" placeholder="输入邮箱" required
+                        pattern="^\S+@\S+\.\S+$" title="请输入有效的电子邮件地址" class="primary">
+                    <input type="password" id="password" name="password" placeholder="输入密码" required
+                        minlength="8" maxlength="100" class="primary">
+                    <select id="role" name="role" required class="primary">
+                        <option value="" disabled selected>选择角色</option>
+                        <option value="user">用户</option>
+                        <option value="partner">合作伙伴</option>
+                        <option value="admin">管理员</option>
+                    </select>
+                    <input type="text" id="price" name="price" placeholder="价格（下载费率）"
+                        oninput="validateNumericInput(this)" class="primary">
+                    <input type="text" id="offer" name="offer" placeholder="应用优惠（Telegram Plus/GB WhatsApp...）"
+                        required class="primary">
+                    <input type="text" id="slug" name="slug" placeholder="输入Slug（用户的唯一链接）" required class="primary" >
+                    <input type="url" id="assignedLink" name="assignedLink" placeholder="分配应用链接" required class="primary"> 
+                    <button type="submit" id="submit-button">提交</button>
+                    <span id="log-user"></span>
+                </form>
+            </div>
+        </main>
+</body>
+
+<script src="/js/newUser.js"></script>
+<script src="/js/nav.js"></script>
+
+</html>

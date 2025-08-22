@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Users Page</title>
+    <link rel="stylesheet" href="/css/default.css">
+    <link rel="stylesheet" href="/css/users.css">
+    <script src="https://kit.fontawesome.com/187dba9344.js" crossorigin="anonymous"></script>
+</head>
+<link rel="stylesheet" href="/css/nav.css">
+<body>
+    <%- include('partialejs/nav') %>
+        <main>
+            <div class="wrap">
+                <h1>所有用户</h1>
+                <input type="text" id="search" placeholder="按电子邮件或姓名搜索...">
+                <div class="loader" id="loader">正在加载用户...</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>姓名</th>
+                                <th>电子邮件</th>
+                                <th>角色</th>
+                                <th>点击/下载次数</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-list">
+                            <!-- 这里将动态添加行 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="pagination">
+                    <button id="prev-btn" disabled>上一页</button>
+                    <button id="next-btn">下一页</button>
+                </div>
+            </div>
+        </main>
+        <script src="/js/nav.js"></script>
+</body>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const userList = document.getElementById('user-list');
+        const loader = document.getElementById('loader');
+        const searchInput = document.getElementById('search');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const editPopup = document.getElementById('edit-popup');
+        let currentPage = 1;
+        let totalPages = 1;
+
+        // Function to load users
+        const loadUsers = (searchTerm = "") => {
+            loader.style.display = 'block';
+            fetch("/users/partner", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    page: currentPage,
+                    limit: 10,
+                    query: searchTerm,
+                }),
+            })
+                .then(response => response.json())
+                .then(data => {
+                    loader.style.display = 'none';
+                    userList.innerHTML = "";
+
+                    // Extract data from the response
+                    const { users, total, totalPages: tp } = data;
+                    totalPages = tp;
+			console.log(users);
+                    // Populate the user table
+                    users.forEach(user => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                                <td>${user.name}</td>
+                                <td>${user.email}</td>
+                                <td>${user.role}</td>
+                                <td>${user.totalClicks || 0} / ${user.totalDownloads || 0}</td>
+                            `;
+                        userList.appendChild(row);
+                    });
+
+                    // Update navigation button states
+                    prevBtn.disabled = currentPage === 1;
+                    nextBtn.disabled = currentPage === totalPages;
+                })
+                .catch(error => {
+                    loader.style.display = 'none';
+                    console.error("Error loading users:", error);
+                });
+        };
+
+        // Search functionality
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.trim();
+            currentPage = 1; // Reset to the first page on a new search
+            loadUsers(query);
+        });
+
+        // Pagination controls
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                loadUsers(searchInput.value.trim());
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                loadUsers(searchInput.value.trim());
+            }
+        });
+
+        loadUsers();
+    });
+</script>
+
+
+</html>

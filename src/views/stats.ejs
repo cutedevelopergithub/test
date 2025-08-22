@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports</title>
+    <script src="https://cdn.canvasjs.com/canvasjs.min.js"></script>
+</head>
+<link rel="stylesheet" href="/css/default.css">
+<link rel="stylesheet" href="/css/nav.css">
+<link rel="stylesheet" href="/css/stats.css">
+<script src="https://kit.fontawesome.com/187dba9344.js" crossorigin="anonymous"></script>
+<style>
+    #lineChartContainer {
+        max-height: 700px;
+        margin: auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+        width: 90%;
+        margin-top: 40px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, .045);
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 255, 0);
+    }
+
+    .graph {
+        padding-left: 10px;
+        border-radius: 5px;
+    }
+</style>
+
+<body>
+    <%- include('partialejs/nav') %>
+        <main class="primary">
+            <form id="filter" class="secondary">
+                <div class="input bxs">
+                    <input type="date" id="fromDate" name="fromDate">
+                    to
+                    <input type="date" id="toDate" name="toDate">
+                </div>
+                <div class="button bxs">
+                    <button type="reset">清除</button>
+                    <button type="button" id="update-form">申请</button>
+                </div>
+            </form>
+
+            <h2 style="margin-top: 25px;">过去 10 天的统计数据 📊</h2>
+            <div class="graph secondary" style="margin-top: 30px;">
+                <div id="lineChartContainer" style="width: 95vw; max-width: 700px; height:450px;"></div>
+            </div>
+            <div id="tableWrapper" class="secondary">
+                <table id="dataTable" class="secondary">
+                    <thead class="">
+                        <tr>
+                            <th>日期范围</th>
+                            <th>点击</th>
+                            <th>全部的 用户</th>
+                            <th>转化率</th>
+                            <th>渠道</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows will be dynamically added -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+</body>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    async function loadData(fromDate, toDate) {
+        try {
+            const response = await fetch('/reports', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fromDate, toDate })
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch user data');
+
+            const data = await response.json();
+            console.log("Raw data received:", data);
+
+            const pricePerDownload = "<%= user.price %>";
+
+            // Process the data
+            const stats = data.map(item => ({
+                dateRange: item.createdAt,
+                totalClicks: item.clickCount || 0,
+                totalDownloads: item.downloadCount || 0,
+                totalEarnings: (item.downloadCount || 0) * pricePerDownload
+            }));
+
+            console.log("Processed Stats:", stats);
+
+            renderAreaChart(stats);
+            populateTable(stats);
+
+            return stats;
+        } catch (error) {
+            console.error('Error loading data:', error);
+            renderAreaChart([]);
+            populateTable([]);
+            return [];
+        }
+    }
+
+    function renderAreaChart(stats) {
+        const chartContainer = document.getElementById('lineChartContainer');
+        chartContainer.innerHTML = '<canvas id="lineChart"></canvas>';
+        const ctx = document.getElementById('lineChart').getContext('2d');
+
+        if (!stats.length) {
+            console.warn("No data available for the chart.");
+            return;
+        }
+
+        const labels = stats.map(stat => new Date(stat.dateRange).toISOString().split("T")[0]).reverse();
+        const clicksData = stats.map(stat => stat.totalClicks).reverse();
+        const downloadsData = stats.map(stat => stat.totalDownloads).reverse();
+        const earningsData = stats.map(stat => stat.totalEarnings.toFixed(2)).reverse();
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Total Clicks',
+                        data: clicksData,
+                        borderColor: 'blue',
+                        backgroundColor: 'rgba(0, 0, 255, 0.2)',
+                        pointBackgroundColor: 'blue',
+                        pointRadius: 5,
+                        pointStyle: 'circle',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Total Downloads',
+                        data: downloadsData,
+                        borderColor: 'green',
+                        backgroundColor: 'rgba(0, 255, 0, 0.2)',
+                        pointBackgroundColor: 'green',
+                        pointRadius: 5,
+                        pointStyle: 'circle',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Total Earnings ($)',
+                        data: earningsData,
+                        borderColor: 'orange',
+                        backgroundColor: 'rgba(255, 165, 0, 0.2)',
+                        pointBackgroundColor: 'orange',
+                        pointRadius: 5,
+                        pointStyle: 'circle',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'bottom' },
+                    tooltip: { mode: 'index', intersect: false }
+                },
+                elements: {
+                    line: { borderWidth: 2 },
+                    point: { radius: 6, hoverRadius: 8 }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            callback: function (value, index, values) {
+                                return `⎯●⎯ ${this.getLabelForValue(value)} ⎯●⎯`;
+                            }
+                        }
+                    },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    function populateTable(stats) {
+        const tableBody = document.querySelector("#dataTable tbody");
+        tableBody.innerHTML = "";
+
+        if (!stats || stats.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:gray;">No Data Available</td></tr>`;
+            return;
+        }
+
+        stats.forEach(stat => {
+            const date = new Date(stat.dateRange).toISOString().split("T")[0];
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+            <td>${date}</td>
+            <td>${stat.totalClicks}</td>
+            <td>${stat.totalDownloads}</td>
+            <td>${stat.totalClicks > 0 ? ((stat.totalDownloads * 100) / stat.totalClicks).toFixed(2) + '%' : '0%'}</td>
+            <td><%= user.offer %></td>
+            `;
+
+            tableBody.appendChild(row);
+        });
+    }
+
+    (async () => {
+        const now = new Date(Date.now() + 4 * 60 * 60 * 1000);
+        const formatDate = date => date.toISOString().split('T')[0];
+
+        const currentDate = formatDate(now);
+        const tenDaysAgo = formatDate(new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000));
+
+        console.log("Fetching data from:", tenDaysAgo, "to", currentDate);
+
+        try {
+            const stats = await loadData(tenDaysAgo, currentDate);
+            console.log("Final Stats Sent to UI:", stats);
+        } catch (error) {
+            console.error("Error fetching reports:", error);
+        }
+    })();
+
+	
+
+	document.getElementById('update-form').addEventListener('click', async () => {
+    const fromDate = document.getElementById('fromDate').value;
+    const toDate = document.getElementById('toDate').value;
+
+    if (!fromDate || !toDate) {
+        alert("Please select a valid date range.");
+        return;
+    }
+
+    console.log("Updating data from:", fromDate, "to", toDate);
+
+    try {
+        const stats = await loadData(fromDate, toDate);
+        console.log("Updated Stats Sent to UI:", stats);
+    } catch (error) {
+        console.error("Error updating reports:", error);
+    }
+});
+
+
+</script>
+
+
+<script src="/js/nav.js"></script>
+
+</html>

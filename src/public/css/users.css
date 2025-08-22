@@ -1,0 +1,143 @@
+.wrap {
+    width: 95%;
+    margin: 20px auto;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.13);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.wrap h1 {
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+#search {
+    width: 100%;
+    max-width: 400px;
+    padding: 8px 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.loader {
+    display: none;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+th,
+td {
+    padding: 5px;
+    text-align: left;
+    border: 1px solid #ddd;
+}
+
+td {
+    font-size: .8em;
+}
+
+#pagination {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+#pagination button {
+    padding: 8px 12px;
+    border: none;
+    background-color: #007bff;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#pagination button:disabled {
+    cursor: not-allowed;
+}
+
+.popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -45%);
+    z-index: 1000;
+    width: 90%;
+    max-width: 500px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    /* display: flex; */
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.popup-header {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.popup-actions {
+    margin-top: 15px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+button {
+    padding: 5px 10px;
+    width: fit-content;
+    font-size: .81em;
+    margin: 5px;
+    display: inline-block;
+    text-align: center;
+}
+
+.popup-actions button {
+    padding: 8px 12px;
+    border: none;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+
+form {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-group {
+    width: 90%;
+    display: flex;
+    /* align-items: center; */
+    justify-content: center;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.form-group input,
+select {
+    width: 100%;
+    padding: 5px 10px;
+    border: 1px solid rgba(0, 0, 0, 0.233);
+}

@@ -1,0 +1,39 @@
+body {
+    overflow-x: hidden;
+}
+
+.form-container {
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 15px;
+}
+
+form {
+    width: 88%;
+    max-width: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: column;
+    gap: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.048);
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.075);
+    padding: 20px 0px;
+}
+
+input,
+select,
+button {
+    width: 90%;
+}
+
+input,
+select {
+    padding: 12px 10px;
+}

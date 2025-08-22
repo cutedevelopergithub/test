@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/css/default.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/nav.css">
+    <link rel="stylesheet" href="/css/stats.css">
+
+    <script src="https://kit.fontawesome.com/187dba9344.js" crossorigin="anonymous"></script>
+    <script src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>
+    <script src="https://cdn.canvasjs.com/canvasjs.min.js"></script>
+</head>
+<style>
+    .dashboad-overview {
+        width: 95vw;
+        max-width: 750px;
+        height: fit-content;
+        display: flex;
+        align-items: start;
+        flex-wrap: wrap;
+        justify-content: start;
+        padding: 8px;
+        gap: 20px;
+        color: #444444;
+    }
+
+    .intro {
+        display: flex;
+        align-items: start;
+        justify-content: start;
+        gap: 8px;
+    }
+
+    .intro img {
+        border-radius: 5px;
+    }
+
+    .info-mail {
+        width: 80%;
+        height: fit-content;
+        display: flex;
+        align-items: start;
+        justify-content: start;
+        flex-direction: column;
+        font-size: .8em;
+    }
+
+    .info-mail h3 {
+        width: 100%;
+        display: flex;
+        padding: 0;
+        margin: 0;
+        margin-left: -10px;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1em;
+        font-weight: 600;
+    }
+
+    .balance {
+        width: 100%;
+        display: flex;
+        align-items: start;
+        justify-content: center;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .balance span {
+        font-size: 1.2em;
+    }
+
+    .dashboad-overview .total-data {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: start;
+    }
+
+    .dashboad-overview h4 {
+        font-weight: 500;
+    }
+
+    .total-earning,
+    .total-users {
+        display: flex;
+        align-items: self-start;
+        justify-content: center;
+        flex-direction: column;
+        width: 50%;
+    }
+</style>
+
+<body>
+    <%- include('partialejs/nav') %>
+        <main class="primary">
+            <div class="dashboad-overview secondary">
+                <div class="intro">
+                    <img src="/images/Dashboard-image.jpg" width="50" alt="仪表板图片">
+                    <div class="info-mail">
+                        <h3>个人经理</h3>
+                        <span>support@modapkhub.in</span>
+                    </div>
+                </div>
+
+                <div class="total-data">
+                    <div class="total-earning">
+                        <h4>总收入</h4>
+                        <span>
+                            <%= user.totalDownloads*user.price %>$
+                        </span>
+                    </div>
+                    <div class="total-users">
+                        <h4>总用户</h4>
+                        <span>
+                            <%= user.totalDownloads %>
+                        </span>
+                    </div>
+                </div>
+                <div class="balance">
+                    <h4>总点击量</h4>
+                    <span id="totalclicks">
+                        <%= user.totalClicks %>
+                    </span>
+                </div>
+                <div class="balance">
+                    <input type="text"
+                        value="click.modapkhub.in/postback?slug=<%= user.slug %>&click_id=12345abcd&sub_id=xyz789&user_id=56789&ip=$IP&event_type=install"
+                        readonly
+                        style="width: 100%; border:1px solid rgba(116, 113, 113, 0.301); padding: 3px; background-color: #4444442d; border-radius: 5px;">
+                </div>
+            </div>
+            <h2 style="margin-top: 25px;">过去 10 天的统计数据 📊</h2>
+            <div class="graph secondary" style="margin-top: 30px;">
+                <div id="lineChartContainer"></div>
+            </div>
+            <div id="tableWrapper" class="secondary">
+                <table id="dataTable" class="secondary">
+                    <thead class="">
+                        <tr>
+                            <th>日期范围</th>
+                            <th>点击</th>
+                            <th>全部的 用户</th>
+                            <th>转化率</th>
+                            <th>渠道</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows will be dynamically added -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+</body>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const userRole = '<%= user.role %>'
+
+    async function loadData(fromDate, toDate) {
+        try {
+          const endpoint = userRole === 'admin' ? '/' : '/reports';
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fromDate, toDate })
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch user data');
+
+            const data = await response.json();
+            console.log("Raw data received:", data);
+
+            const pricePerDownload = "<%= user.price %>";
+
+            // Process the data
+            const stats = data.map(item => ({
+                dateRange: item.createdAt,
+                totalClicks: item.clickCount || 0,
+                totalDownloads: item.downloadCount || 0,
+                totalEarnings: (item.downloadCount || 0) * pricePerDownload
+            }));
+
+		if (userRole === 'admin') {
+		    const totalClicks = stats.reduce((sum, e) => sum + (e.totalClicks || 0), 0);
+		    document.getElementById('totalclicks').innerHTML = totalClicks;
+		}
+
+            renderAreaChart(stats);
+            populateTable(stats);
+
+            return stats;
+        } catch (error) {
+            console.error('Error loading data:', error);
+            renderAreaChart([]);
+            populateTable([]);
+            return [];
+        }
+    }
+
+    function renderAreaChart(stats) {
+        const chartContainer = document.getElementById('lineChartContainer');
+        chartContainer.innerHTML = '<canvas id="lineChart"></canvas>';
+        const ctx = document.getElementById('lineChart').getContext('2d');
+
+        if (!stats.length) {
+            console.warn("No data available for the chart.");
+            return;
+        }
+
+        const labels = stats.map(stat => new Date(stat.dateRange).toISOString().split("T")[0]).reverse();
+        const clicksData = stats.map(stat => stat.totalClicks).reverse();
+        const downloadsData = stats.map(stat => stat.totalDownloads).reverse();
+        const earningsData = stats.map(stat => stat.totalEarnings.toFixed(2)).reverse();
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Total Clicks',
+                        data: clicksData,
+                        borderColor: 'blue',
+                        backgroundColor: 'rgba(0, 0, 255, 0.2)',
+                        pointBackgroundColor: 'blue',
+                        pointRadius: 5,
+                        pointStyle: 'circle',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Total Downloads',
+                        data: downloadsData,
+                        borderColor: 'green',
+                        backgroundColor: 'rgba(0, 255, 0, 0.2)',
+                        pointBackgroundColor: 'green',
+                        pointRadius: 5,
+                        pointStyle: 'circle',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Total Earnings ($)',
+                        data: earningsData,
+                        borderColor: 'orange',
+                        backgroundColor: 'rgba(255, 165, 0, 0.2)',
+                        pointBackgroundColor: 'orange',
+                        pointRadius: 5,
+                        pointStyle: 'circle',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'bottom' },
+                    tooltip: { mode: 'index', intersect: false }
+                },
+                elements: {
+                    line: { borderWidth: 2 },
+                    point: { radius: 6, hoverRadius: 8 }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            callback: function (value, index, values) {
+                                return `⎯●⎯ ${this.getLabelForValue(value)} ⎯●⎯`;
+                            }
+                        }
+                    },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    function populateTable(stats) {
+        const tableBody = document.querySelector("#dataTable tbody");
+        tableBody.innerHTML = "";
+
+        if (!stats || stats.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:gray;">No Data Available</td></tr>`;
+            return;
+        }
+
+        stats.forEach(stat => {
+            const date = new Date(stat.dateRange).toISOString().split("T")[0];
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+            <td>${date}</td>
+            <td>${stat.totalClicks}</td>
+            <td>${stat.totalDownloads}</td>
+            <td>${stat.totalClicks > 0 ? ((stat.totalDownloads * 100) / stat.totalClicks).toFixed(2) + '%' : '0%'}</td>
+            <td><%= user.offer %></td>
+            `;
+
+            tableBody.appendChild(row);
+        });
+    }
+
+    (async () => {
+        const now = new Date(Date.now() + 4 * 60 * 60 * 1000);
+        const formatDate = date => date.toISOString().split('T')[0];
+
+        const currentDate = formatDate(now);
+        const tenDaysAgo = formatDate(new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000));
+
+        console.log("Fetching data from:", tenDaysAgo, "to", currentDate);
+
+        try {
+            const stats = await loadData(tenDaysAgo, currentDate);
+            console.log("Final Stats Sent to UI:", stats);
+        } catch (error) {
+            console.error("Error fetching reports:", error);
+        }
+    })();
+</script>
+
+
+<script src="/js/nav.js"></script>
+<script src="/js/dashboard.js"></script>
+
+</html>

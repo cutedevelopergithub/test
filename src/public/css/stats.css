@@ -1,0 +1,131 @@
+#filter {
+    margin-bottom: 20px;
+}
+
+::-webkit-scrollbar {
+    width: 3px;
+    overflow: hidden;
+
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+form {
+    width: 80%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: auto;
+    gap: 15px;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 70px;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.028);
+}
+
+form input {
+    width: 45%;
+    border: none;
+    box-shadow: 0 0 5px rgba(0, 0, 0, .15);
+}
+
+.input {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 5px;
+}
+
+.button {
+    width: 100%;
+    margin: auto;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+}
+
+.button button {
+    width: 20%;
+
+}
+
+button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    color: white;
+}
+
+
+#chartWrapper {
+    width: 90%;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin: auto;
+    margin-left: 15px;
+    cursor: grab;
+}
+
+#chartContainer {
+    height: 370px;
+    width: 100%;
+    min-width: 700px;
+    border-radius: 15px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+
+th,
+td {
+    border: 1px solid #dddddd56;
+}
+
+th,
+td {
+    padding: 8px;
+    text-align: left;
+}
+
+
+
+#tableWrapper {
+    max-height: 500px;
+    margin: auto;
+    overflow-y: auto;
+    width: 91%;
+    margin-top: 40px;
+
+}
+
+h3 {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media only screen and (min-width: 900px) {
+    #chartWrapper {
+        width: 90%;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        margin: auto;
+        margin-left: 40px;
+        cursor: grab;
+    }
+}

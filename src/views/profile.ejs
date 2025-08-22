@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings</title>
+</head>
+<link rel="stylesheet" href="/css/profile.css">
+<link rel="stylesheet" href="/css/default.css">
+<link rel="stylesheet" href="/css/nav.css">
+<script src="https://kit.fontawesome.com/187dba9344.js" crossorigin="anonymous"></script>
+
+<body>
+    <%- include('partialejs/nav') %>
+        <main>
+            <!-- 用户详情 -->
+            <section class="form-container container" aria-labelledby="user-details-heading">
+                <h2 id="user-details-heading">个人资料详情</h2>
+                <form id="user-details-form">
+                    <div class="form-group bxs">
+                        <label for="user-name">姓名</label>
+                        <input type="text" id="user-name" name="user-name" value="<%= user.name %>" required>
+                    </div>
+                    <div class="form-group bxs">
+                        <label for="user-number">手机号</label>
+                        <input type="tel" id="user-number" name="user-number" value="<%= user.number %>" required>
+                    </div>
+                    <div class="form-group bxs">
+                        <label for="user-email">电子邮件</label>
+                        <input type="email" id="user-email" name="user-email" value="<%= user.email %>" required>
+                    </div>
+                    <!-- <div class="form-group bxs">
+                        <label for="user-link">您的链接</label>
+                        <input type="email" id="user-link" name="user-link" value="app.gronext.xyz/<%= user.slug %>"
+                            required readonly>
+                    </div> -->
+                    <button type="submit" id="update-button" disabled>更新&ensp;
+                        <!-- 旋转加载动画 -->
+                        <div class="spinner-box" style="display: none" id="loading">
+                            <div class="circle-border">
+                                <div class="circle-core"></div>
+                            </div>
+                        </div>
+                    </button>
+                </form>
+                <div id="user-response-message" role="alert"></div>
+            </section>
+
+            <!-- 更改密码 -->
+            <section class="form-container container" aria-labelledby="change-password-heading">
+                <h2 id="change-password-heading">更改凭据</h2>
+                <form id="change-password-form">
+                    <div class="form-group bxs">
+                        <label for="current-password">当前密码</label>
+                        <input type="password" id="current-password" name="current-password" required>
+                    </div>
+                    <div class="form-group bxs">
+                        <label for="new-password">新密码</label>
+                        <input type="password" id="new-password" name="new-password" required>
+                    </div>
+                    <div class="form-group bxs">
+                        <label for="confirm-password">确认新密码</label>
+                        <input type="password" id="confirm-password" name="confirm-password" required>
+                    </div>
+                    <button type="submit">更改密码&ensp;
+                        <!-- 旋转加载动画 -->
+                        <div class="spinner-box" style="display: none" id="loading">
+                            <div class="circle-border">
+                                <div class="circle-core"></div>
+                            </div>
+                        </div>
+                    </button>
+                </form>
+                <div id="password-response-message" role="alert"></div>
+            </section>
+        </main>
+</body>
+
+<script src="/js/nav.js"></script>
+<script src="/js/profile.js"></script>
+
+</html>

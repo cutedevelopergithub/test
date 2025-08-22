@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Change</title>
+    <style>
+        main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .change-assigned-link,
+        .change-priority-link {
+            width: 90%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+            background-color: var(--Secondary-light);
+            padding: 20px 5px;
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.0803);
+        }
+
+        .change-assigned-link form,
+        .change-priority-link form {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .table-container {
+            width: 90%;
+            margin: 30px auto;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        thead {
+            background-color: var(--Secondary-light);
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f4f4f4;
+            font-weight: bold;
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: #f9f9f9;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        button.action-btn {
+            padding: 5px 10px;
+            background-color: var(--Secondary-dark);
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        button.action-btn:hover {
+            background-color: var(--Primary-dark);
+        }
+
+        .loading {
+            display: none;
+            margin-left: 10px;
+        }
+
+        .form-log {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            background-color: #f4f4f4;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-log p {
+            margin: 5px 0;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<link rel="stylesheet" href="/css/default.css">
+<link rel="stylesheet" href="/css/nav.css">
+<script src="https://kit.fontawesome.com/187dba9344.js" crossorigin="anonymous"></script>
+<body>
+    <%- include('partialejs/nav') %>
+        <main>
+            <!-- Assigned Link Section -->
+            <div class="change-assigned-link">
+                <h2>Assigned Link</h2>
+                <form id="assigned-link-form">
+                    <input type="text" id="assigned-link-name" required placeholder="Offer name">
+                    <input type="text" id="assigned-link" required placeholder="Enter Assigned Link">
+                    <button type="submit" id="assigned-link-btn">Save <span class="loading">...</span></button>
+                </form>
+                <div id="assigned-link-log" class="form-log"></div>
+            </div>
+
+            <!-- Priority Link Section -->
+            <div class="change-priority-link">
+                <h2>Priority Link</h2>
+                <form id="priority-link-form">
+                    <input type="text" id="priority-link-name" required placeholder="Priority Link Name">
+                    <input type="text" id="priority-link" required placeholder="Enter Priority Link">
+                    <select id="priority" required>
+                        <option value="" disabled selected>Select Priority</option>
+                        <option value="1">1 (High)</option>
+                        <option value="2">2 (Medium)</option>
+                    </select>
+                    <button type="submit" id="priority-link-btn">Save <span class="loading">...</span></button>
+                </form>
+                <div id="priority-link-log" class="form-log"></div>
+            </div>
+
+            <!-- Links Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Priority</th>
+                            <th>App Name</th>
+                            <th>Link</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-list">
+                        <!-- Rows will be dynamically added here -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <script>
+            async function fetchPriorityLinks() {
+                try {
+                    const response = await fetch('/universal-changes/totalpriority', {
+                        method: 'GET',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    if (response.ok) {
+                        const links = await response.json();
+                        const tbody = document.getElementById('user-list');
+                        tbody.innerHTML = ''; // Clear existing rows
+                        links.forEach(link => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${link.priority}</td>
+                                <td>${link.appname}</td>
+                                <td><a href="${link.link}" target="_blank">${link.applink}</a></td>
+                                <td><button class="action-btn" onclick="deleteLink('${link._id}')">Delete</button></td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    } else {
+                        showLog('Failed to fetch priority links.', 'error', 'priority-link-log');
+                    }
+                } catch (error) {
+                    console.error('Error fetching priority links:', error);
+                    showLog('Error fetching priority links.', 'error', 'priority-link-log');
+                }
+            }
+
+            async function deleteLink(_id) {
+                try {
+                    if (confirm('You Really want to delete the link!')) {
+                        const response = await fetch(`/universal-changes/deletelink/${_id}`, { method: 'DELETE' });
+                        if (response.ok) {
+                            showLog('Link deleted successfully!', 'success', 'priority-link-log');
+                            fetchPriorityLinks();
+                        } else {
+                            showLog('Failed to delete link.', 'error', 'priority-link-log');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error deleting link:', error);
+                    showLog('Error deleting link.', 'error', 'priority-link-log');
+                }
+            }
+
+            function showLog(message, type, formId) {
+                const logContainer = document.getElementById(formId);
+                logContainer.innerHTML = ''; // Clear any existing log message
+                const logMessage = document.createElement('p');
+                logMessage.textContent = message;
+                logMessage.className = type;
+                logContainer.appendChild(logMessage);
+            }
+
+            document.getElementById('assigned-link-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const btn = document.getElementById('assigned-link-btn');
+                const loading = btn.querySelector('.loading');
+                btn.disabled = true;
+                loading.style.display = 'inline';
+
+                // Clear previous logs before submitting
+                showLog('', '', 'assigned-link-log');
+
+                const data = {
+                    name: document.getElementById('assigned-link-name').value,
+                    link: document.getElementById('assigned-link').value
+                };
+
+                const response = await fetch('/universal-changes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+
+                if (response.ok) {
+                    showLog('Assigned link saved successfully!', 'success', 'assigned-link-log');
+                    e.target.reset();
+                } else {
+                    showLog('Failed to save assigned link.', 'error', 'assigned-link-log');
+                }
+
+                btn.disabled = false;
+                loading.style.display = 'none';
+            });
+
+            document.getElementById('priority-link-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const btn = document.getElementById('priority-link-btn');
+                const loading = btn.querySelector('.loading');
+                btn.disabled = true;
+                loading.style.display = 'inline';
+
+                // Clear previous logs before submitting
+                showLog('', '', 'priority-link-log');
+
+                const data = {
+                    name: document.getElementById('priority-link-name').value,
+                    link: document.getElementById('priority-link').value,
+                    priority: parseInt(document.getElementById('priority').value, 10),
+                };
+
+                const response = await fetch('/universal-changes/prioritylink', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+
+                if (response.ok) {
+                    showLog('Priority link saved successfully!', 'success', 'priority-link-log');
+                    e.target.reset();
+                    fetchPriorityLinks();
+                } else {
+                    showLog('Failed to save priority link.', 'error', 'priority-link-log');
+                }
+
+                btn.disabled = false;
+                loading.style.display = 'none';
+            });
+
+            // Fetch links on page load
+            window.onload = fetchPriorityLinks;
+        </script>
+</body>
+<script src="/js/nav.js"></script>
+</html>
